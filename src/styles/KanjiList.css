@@ -99,9 +99,9 @@
     margin: 0 var(--space-2) 0;
 }
 
-/* Three filters need ~446px on one line and a 393px phone has 361, so the row
-   wraps — Mastered drops below, centred. The alternative was each button
-   breaking inside itself (emoji, label and count on separate lines). */
+/* Four filters fit one row from ~650px. Below the 720px breakpoint they become
+   a 2×2 grid (see the media query after .kanji-list-filter) — a wrapping flex
+   row would leave Mastered alone on a second line. */
 .kanji-list-progress {
     display: flex;
     flex-wrap: wrap;
@@ -132,6 +132,24 @@
 .kanji-list-filter.active {
     border-color: var(--accent);
     color: var(--accent);
+}
+
+/* 2×2 on small screens. Each column is ~176px on a 393px phone, so the type
+   and padding step down; a long count may still wrap its label inside the
+   button, which beats spilling into the neighbouring cell. */
+@media (max-width: 720px) {
+    .kanji-list-progress {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: var(--space-2);
+        width: 100%;
+    }
+
+    .kanji-list-filter {
+        white-space: normal;
+        font-size: var(--text-sm);
+        padding: var(--space-1) var(--space-2);
+    }
 }
 
 /* Sort row — shown only under an active status filter. */

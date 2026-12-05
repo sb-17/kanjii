@@ -6,10 +6,16 @@ export default function KanjiCard({
   kanji,
   status,
   onStatusChange,
+  wanted = false,
+  onWantedChange,
 }: {
   kanji: { character: string; meanings: string[] };
   status: KanjiStatus;
   onStatusChange: (newStatus: KanjiStatus) => void;
+  // "Want to learn" — offered only where a handler is passed (the kanji list).
+  // Not a status: picking it leaves the kanji new and marks it separately.
+  wanted?: boolean;
+  onWantedChange?: (wanted: boolean) => void;
 }) {
   const navigate = useNavigate();
 
@@ -34,10 +40,20 @@ export default function KanjiCard({
           <select
             id={`kanji-card-status-select-${kanji.character}`}
             className="kanji-card-status-select"
-            value={status}
-            onChange={(e) => onStatusChange(e.target.value as KanjiStatus)}
+            value={wanted && status === "new" ? "wanted" : status}
+            onChange={(e) => {
+              const value = e.target.value;
+              if (value === "wanted") {
+                if (status !== "new") onStatusChange("new");
+                onWantedChange?.(true);
+              } else {
+                if (wanted) onWantedChange?.(false);
+                onStatusChange(value as KanjiStatus);
+              }
+            }}
           >
             <option value="new">🆕 New</option>
+            {onWantedChange && <option value="wanted">📌 Want to learn</option>}
             <option value="learning">🔁 Learning</option>
             <option value="known">✅ Known</option>
             <option value="mastered">🟪 Mastered</option>

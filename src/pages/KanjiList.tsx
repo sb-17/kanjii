@@ -1,4 +1,4 @@
-import { useState, useMemo, lazy, Suspense } from "react";
+import { useState, useMemo, useCallback, lazy, Suspense } from "react";
 import { useSearchParams } from "react-router-dom";
 import * as wanakana from "wanakana";
 import KanjiCard from "../components/kanji-card/KanjiCard";
@@ -7,8 +7,9 @@ import "../styles/KanjiList.css";
 import type { Kanji } from "../types/kanjiType";
 import type { KanjiStatus } from "../types/kanjiProgress";
 import { statusBreakdown, statusEnteredAt } from "../lib/analytics";
-import { getKanji } from "../lib/kanjiIndex";
+import { getKanji, hasKanji } from "../lib/kanjiIndex";
 import { loadEvents } from "../storage/events";
+import { loadWanted, setWanted } from "../storage/wantedKanji";
 import { useProgress } from "../context/ProgressContext";
 import ClearableField from "../components/clearable-field/ClearableField";
 
@@ -21,12 +22,18 @@ const KanjiDrawPad = lazy(
 
 const DEFAULT_SHOWN = 100;
 
-const STATUSES: KanjiStatus[] = ["new", "learning", "known", "mastered"];
+// What a row is tagged on this page: its status, or "wanted" (Want to learn) —
+// a new kanji you've marked to come back to. Only this page knows "wanted"
+// exists; everywhere else the kanji is new (see storage/wantedKanji).
+type ListTag = KanjiStatus | "wanted";
+
+const STATUSES: ListTag[] = ["new", "wanted", "learning", "known", "mastered"];
 
 // The filter buttons. Several can be on at once (Known + Mastered); exactly
 // Known and exactly Mastered, so the counts don't overlap — one of the few
 // places the tags are told apart.
-const STATUS_FILTERS: { id: KanjiStatus; label: string }[] = [
+const STATUS_FILTERS: { id: ListTag; label: string }[] = [
+  { id: "wanted", label: "📌 Want to learn" },
   { id: "learning", label: "🔁 Learning" },
   { id: "known", label: "✅ Known" },
   { id: "mastered", label: "🟪 Mastered" },
@@ -62,7 +69,10 @@ export default function KanjiList() {
   const [countInput, setCountInput] = useState(initialCountInput);
   // Empty = no status filter.
   const [statusFilter, setStatusFilter] =
-    useState<KanjiStatus[]>(initialStatusFilter);
+    useState<ListTag[]>(initialStatusFilter);
+  // Mirrors the storage cache, which is replaced (never mutated) on each change —
+  // re-reading it after a change is what re-renders the page.
+  const [wanted, setWantedState] = useState(loadWanted);
   const [sort, setSort] = useState<SortKey>(initialSort);
   const [drawOpen, setDrawOpen] = useState(false);
   const [countFocused, setCountFocused] = useState(false);
@@ -108,6 +118,14 @@ export default function KanjiList() {
     [],
   );
 
+  // A want-to-learn mark only counts while the kanji is new; setStatus clears it
+  // otherwise, so this is belt and braces.
+  const tagOf = useCallback(
+    (char: string): ListTag =>
+      progress[char] ?? (char in wanted ? "wanted" : "new"),
+    [progress, wanted],
+  );
+
   const filteredKanji = useMemo(() => {
     const term = searchTerm.toLowerCase();
     return searchIndex.filter(({ kanji: k, text }) => {
@@ -117,10 +135,10 @@ export default function KanjiList() {
         term.includes(k.character.toLowerCase());
       const statusMatch =
         statusFilter.length === 0 ||
-        statusFilter.includes(progress[k.character] ?? "new");
+        statusFilter.includes(tagOf(k.character));
       return textMatch && statusMatch;
     });
-  }, [searchIndex, searchTerm, statusFilter, progress]);
+  }, [searchIndex, searchTerm, statusFilter, tagOf]);
 
   // Re-order by when each kanji entered its current status. Only the filtered
   // rows are sorted (tens–hundreds under a status filter), never the ~2,136-entry
@@ -136,6 +154,10 @@ export default function KanjiList() {
       return { sortedKanji: filteredKanji, undatedCount: 0 };
     }
     const at = statusEnteredAt(loadEvents(), progress);
+    // Want-to-learn marks aren't status changes, so they date themselves.
+    for (const [char, t] of Object.entries(wanted)) {
+      if (!progress[char]) at.set(char, t);
+    }
     // Undated kanji sort last rather than as epoch 0, which would claim they were
     // marked in 1970 and bury everything real beneath them. Array.sort is stable,
     // so within the undated block the frequency order is preserved.
@@ -151,7 +173,7 @@ export default function KanjiList() {
       ({ kanji: k }) => at.get(k.character) == null,
     ).length;
     return { sortedKanji: sorted, undatedCount: undated };
-  }, [filteredKanji, sort, progress]);
+  }, [filteredKanji, sort, progress, wanted]);
 
   const updateFilter = (key: string, value: string | number | null) => {
     const newParams = new URLSearchParams(searchParams);
@@ -163,7 +185,7 @@ export default function KanjiList() {
     setSearchParams(newParams, { replace: true });
   };
 
-  const toggleStatus = (s: KanjiStatus) => {
+  const toggleStatus = (s: ListTag) => {
     const next = STATUSES.filter((x) =>
       x === s ? !statusFilter.includes(s) : statusFilter.includes(x),
     );
@@ -173,7 +195,11 @@ export default function KanjiList() {
 
   // Counted over the kanji dataset, so these match the rows the filter actually
   // shows (and Home/Analytics), rather than the raw progress map.
-  const statusCounts = statusBreakdown(progress);
+  const statusCounts: Record<ListTag, number> = {
+    ...statusBreakdown(progress),
+    wanted: Object.keys(wanted).filter((c) => !progress[c] && hasKanji(c))
+      .length,
+  };
 
   // A drawing *is* the search, so its results stand alone — the text query, sort
   // and status filter are all bypassed while they're showing. Filtering them
@@ -345,7 +371,16 @@ export default function KanjiList() {
             meanings: k.meanings || [],
           }}
           status={progress[k.character] || "new"}
-          onStatusChange={(newStatus) => setStatus(k.character, newStatus)}
+          onStatusChange={(newStatus) => {
+            setStatus(k.character, newStatus);
+            // setStatus clears the mark when a real status is set.
+            setWantedState(loadWanted());
+          }}
+          wanted={tagOf(k.character) === "wanted"}
+          onWantedChange={(w) => {
+            setWanted(k.character, w);
+            setWantedState(loadWanted());
+          }}
         />
       ))}
     </div>

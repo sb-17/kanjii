@@ -7,6 +7,7 @@ import {
   saveKanjiProgress,
 } from "../storage/kanjiProgress";
 import { logKanjiStatus } from "../storage/events";
+import { setWanted } from "../storage/wantedKanji";
 
 type ProgressContextValue = {
   progress: KanjiProgress;
@@ -27,6 +28,9 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     // we log the real transition for analytics — net math handles reverts.
     const prev = loadKanjiProgress()[character] ?? "new";
     if (prev !== status) logKanjiStatus(character, prev, status);
+    // "Want to learn" is a reminder for a new kanji; once it has a real status
+    // the reminder has done its job.
+    if (status !== "new") setWanted(character, false);
     setProgress((p) => updateKanjiStatus(p, character, status));
   }, []);
 

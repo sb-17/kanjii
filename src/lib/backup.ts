@@ -12,6 +12,7 @@ import type { ThemePref } from "../storage/theme";
 import type { DeckProgress } from "../types/deckType";
 import type { DeckStats } from "../storage/deckStats";
 import { parseProgress } from "../storage/kanjiProgress";
+import { parseWanted, type WantedKanji } from "../storage/wantedKanji";
 import { mergeVocab } from "./vocab";
 
 export const BACKUP_KIND = "kanjii-backup";
@@ -51,6 +52,9 @@ export type Backup = {
   // Daily deck study counters. Small and bounded by design (one row per deck per
   // day), which is why these ride along where per-review events would not.
   deckStats: DeckStats;
+  // "Want to learn" kanji. Optional and added without a version bump: an older
+  // build ignores the field rather than rejecting the file.
+  wanted?: WantedKanji;
   settings?: Settings;
   theme?: ThemePref;
 };
@@ -66,6 +70,7 @@ export type ParsedBackup = {
   events: AppEvent[];
   deckProgress: DeckProgress;
   deckStats: DeckStats;
+  wanted: WantedKanji;
   settings?: Partial<Settings>;
   theme?: ThemePref;
 };
@@ -77,6 +82,7 @@ export function buildBackup(
   events: AppEvent[],
   deckProgress: DeckProgress,
   deckStats: DeckStats,
+  wanted: WantedKanji,
   settings: Settings,
   theme: ThemePref,
 ): Backup {
@@ -90,6 +96,7 @@ export function buildBackup(
     events,
     deckProgress,
     deckStats,
+    wanted,
     settings,
     theme,
   };
@@ -278,6 +285,7 @@ export function parseBackup(raw: unknown): ParsedBackup {
     events: parseEvents(r.events),
     deckProgress: parseDeckProgress(r.deckProgress),
     deckStats: parseDeckStats(r.deckStats),
+    wanted: parseWanted(r.wanted),
     settings: parseSettings(r.settings),
     theme: parseTheme(r.theme),
   };
