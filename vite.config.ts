@@ -100,10 +100,13 @@ export default defineConfig({
         // pages looked fine from outside.
         //
         // Add any future static page here as well as to sitemap.xml.
+        // `(\/|$)`, not `\/`: the slashless form (/faq) must reach the network
+        // too, where GitHub Pages 301s it to /faq/. Matching only the slashed
+        // form let the worker answer /faq with the app shell → "Page not found".
         navigateFallbackDenylist: [
-          /^\/privacy\//,
-          /^\/features\//,
-          /^\/faq\//,
+          /^\/privacy(\/|$)/,
+          /^\/features(\/|$)/,
+          /^\/faq(\/|$)/,
           /^\/robots\.txt$/,
           /^\/sitemap\.xml$/,
         ],
