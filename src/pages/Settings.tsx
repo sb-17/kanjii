@@ -7,6 +7,7 @@ import { loadEvents, replaceEvents } from "../storage/events";
 import { loadDeckProgress, saveDeckProgress } from "../storage/deckProgress";
 import { loadDeckStats, saveDeckStats } from "../storage/deckStats";
 import { loadWanted, saveWanted } from "../storage/wantedKanji";
+import { loadDeckLayout, saveDeckLayout } from "../storage/deckLayout";
 import { loadSettings, saveSettings } from "../storage/settings";
 import type { Settings } from "../types/settingsType";
 import { setDayCutoffHour } from "../lib/srs";
@@ -214,6 +215,7 @@ export default function Settings() {
     saveDeckProgress(data.deckProgress);
     saveDeckStats(data.deckStats);
     saveWanted(data.wanted);
+    saveDeckLayout(data.deckLayout);
 
     if (data.settings) {
       const merged = patch(data.settings);
@@ -248,6 +250,7 @@ export default function Settings() {
       loadDeckProgress(),
       loadDeckStats(),
       loadWanted(),
+      loadDeckLayout(),
       loadSettings(),
       getThemePref(),
     );

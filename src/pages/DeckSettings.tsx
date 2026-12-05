@@ -8,6 +8,8 @@ import { deckCounts } from "../lib/deckSrs";
 import { deckTotals } from "../lib/analytics";
 import { useNow } from "../lib/useNow";
 import EmptyState from "../components/empty-state/EmptyState";
+import { folderOf, removeDeck, setDeckFolder } from "../lib/deckLayout";
+import { loadDeckLayout, saveDeckLayout } from "../storage/deckLayout";
 
 export default function DeckSettings() {
   const { deckId = "" } = useParams();
@@ -18,6 +20,7 @@ export default function DeckSettings() {
   // Held in state so the counts above update the moment progress is reset,
   // rather than only after navigating away and back.
   const [boxes, setBoxes] = useState(() => deckBoxes(deckId));
+  const [layout, setLayout] = useState(loadDeckLayout);
 
   if (!deck) {
     return (
@@ -34,6 +37,13 @@ export default function DeckSettings() {
   const counts = deckCounts(deck.cards, boxes, now);
   const studied = deckTotals(loadDeckStats())[deck.id];
   const studiedCards = Object.keys(boxes).length;
+  const folders = layout.filter((item) => item.kind === "folder");
+
+  const moveToFolder = (folderId: string | null) => {
+    const next = setDeckFolder(layout, loadDecks(), deck.id, folderId);
+    setLayout(next);
+    saveDeckLayout(next);
+  };
 
   // Renaming keeps the deck's id. The id is derived from the *original* name and
   // is what backed-up progress is filed under, so recomputing it here would
@@ -82,6 +92,7 @@ export default function DeckSettings() {
     // "Reset progress" above is the way to start the deck over while keeping it.
     clearDeckProgress(deck.id);
     clearDeckStats(deck.id);
+    saveDeckLayout(removeDeck(loadDeckLayout(), deck.id));
     saveDecks(loadDecks().filter((d) => d.id !== deck.id));
     void navigate("/cards");
   };
@@ -112,6 +123,27 @@ export default function DeckSettings() {
             onBlur={rename}
           />
         </label>
+
+        {/* Folders are created from Arrange on the deck list; this only files
+            the deck into one. A <div> + label[for], never a wrapping <label>,
+            because the control is a <select> (see Decks.tsx). */}
+        {folders.length > 0 && (
+          <div className="deck-field">
+            <label htmlFor="deck-folder">Folder</label>
+            <select
+              id="deck-folder"
+              value={folderOf(layout, deck.id) ?? ""}
+              onChange={(e) => moveToFolder(e.target.value || null)}
+            >
+              <option value="">No folder</option>
+              {folders.map((f) => (
+                <option key={f.id} value={f.id}>
+                  {f.name || "Untitled folder"}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
       </div>
 
       <div className="settings-card surface-card">

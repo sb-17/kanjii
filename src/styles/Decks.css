@@ -27,6 +27,12 @@
     color: inherit;
 }
 
+/* min-width: 0 above lets the column shrink, but an unbroken name (no spaces)
+   would still overflow it and run under the ↑/↓ or ⚙ buttons beside it. */
+.deck-row-main strong {
+    overflow-wrap: anywhere;
+}
+
 .deck-row-meta {
     font-size: var(--text-sm);
     color: var(--text-muted);
@@ -48,6 +54,80 @@
 
 .deck-danger {
     color: var(--error);
+}
+
+/* Folders on the deck list: a header row that toggles, its decks indented below.
+   The header is a <button> outside Arrange mode, so undo the button chrome. */
+.deck-folder {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+button.deck-folder-head {
+    width: 100%;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.deck-folder-caret {
+    color: var(--text-muted);
+    flex-shrink: 0;
+    width: 1em;
+}
+
+.deck-folder-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding-left: var(--space-5);
+}
+
+/* Arrange mode. */
+.deck-arrange-actions {
+    justify-content: flex-end;
+    margin: calc(-1 * var(--space-2)) 0 var(--space-5);
+}
+
+.deck-arrange-btn {
+    flex-shrink: 0;
+    min-width: 2.5rem;
+    min-height: 2.5rem;
+    background: var(--surface-strong);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: var(--text-md);
+    cursor: pointer;
+}
+
+.deck-arrange-btn:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+.deck-folder-name,
+.deck-folder-select {
+    background: var(--surface-strong);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: var(--space-2) var(--space-3);
+    font-size: var(--text-base);
+    min-width: 0;
+}
+
+.deck-folder-name {
+    flex: 1;
+    font-weight: 700;
+}
+
+/* A fixed width, not sized to content. An auto-width select is as wide as its
+   longest option — the folder being named — so typing a name resized the
+   picker on every deck. The column's width doesn't depend on the options. */
+.deck-folder-select {
+    width: 100%;
 }
 
 /* Card editor: a tappable summary row that expands into its fields. */

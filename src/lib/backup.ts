@@ -13,6 +13,7 @@ import type { DeckProgress } from "../types/deckType";
 import type { DeckStats } from "../storage/deckStats";
 import { parseProgress } from "../storage/kanjiProgress";
 import { parseWanted, type WantedKanji } from "../storage/wantedKanji";
+import { parseDeckLayout, type DeckLayout } from "./deckLayout";
 import { mergeVocab } from "./vocab";
 
 export const BACKUP_KIND = "kanjii-backup";
@@ -55,6 +56,10 @@ export type Backup = {
   // "Want to learn" kanji. Optional and added without a version bump: an older
   // build ignores the field rather than rejecting the file.
   wanted?: WantedKanji;
+  // Order and folders of the deck list. Refers to decks by id, so like
+  // deckProgress it reattaches as the decks are imported again. Optional, no
+  // version bump — an older build ignores it.
+  deckLayout?: DeckLayout;
   settings?: Settings;
   theme?: ThemePref;
 };
@@ -71,6 +76,7 @@ export type ParsedBackup = {
   deckProgress: DeckProgress;
   deckStats: DeckStats;
   wanted: WantedKanji;
+  deckLayout: DeckLayout;
   settings?: Partial<Settings>;
   theme?: ThemePref;
 };
@@ -83,6 +89,7 @@ export function buildBackup(
   deckProgress: DeckProgress,
   deckStats: DeckStats,
   wanted: WantedKanji,
+  deckLayout: DeckLayout,
   settings: Settings,
   theme: ThemePref,
 ): Backup {
@@ -97,6 +104,7 @@ export function buildBackup(
     deckProgress,
     deckStats,
     wanted,
+    deckLayout,
     settings,
     theme,
   };
@@ -286,6 +294,7 @@ export function parseBackup(raw: unknown): ParsedBackup {
     deckProgress: parseDeckProgress(r.deckProgress),
     deckStats: parseDeckStats(r.deckStats),
     wanted: parseWanted(r.wanted),
+    deckLayout: parseDeckLayout(r.deckLayout),
     settings: parseSettings(r.settings),
     theme: parseTheme(r.theme),
   };

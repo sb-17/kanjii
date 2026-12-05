@@ -9,6 +9,23 @@ import {
   detectColumns,
 } from "../lib/deckImport";
 import { loadDecks, saveDecks } from "../storage/decks";
+import type { Deck } from "../types/deckType";
+import {
+  addFolder,
+  folderOf,
+  moveItem,
+  removeFolder,
+  renameFolder,
+  resolveLayout,
+  setDeckFolder,
+  type DeckLayout,
+} from "../lib/deckLayout";
+import {
+  loadClosedFolders,
+  loadDeckLayout,
+  saveClosedFolders,
+  saveDeckLayout,
+} from "../storage/deckLayout";
 import { deckBoxes } from "../storage/deckProgress";
 import { deckCounts } from "../lib/deckSrs";
 import { loadUserVocab } from "../storage/userVocab";
@@ -77,6 +94,42 @@ export default function Decks() {
   // Unzipping and reading a deck's database takes a noticeable moment on a large
   // .apkg, and nothing else on the card moves while it happens.
   const [reading, setReading] = useState(false);
+  const [layout, setLayout] = useState(loadDeckLayout);
+  const [closed, setClosed] = useState(loadClosedFolders);
+  // Arrange mode swaps each row's link for ↑/↓ and a folder picker. Buttons
+  // rather than drag and drop: HTML5 drag doesn't fire on touch, and a touch
+  // drag inside the app's one scroller fights the scroll itself.
+  const [arranging, setArranging] = useState(false);
+
+  const items = useMemo(() => resolveLayout(layout, decks), [layout, decks]);
+  const folders = items.filter((i) => i.kind === "folder");
+  // Same deckCounts the player uses; a folder's numbers are the sum of its decks'.
+  const counts = useMemo(
+    () => new Map(decks.map((d) => [d.id, deckCounts(d.cards, deckBoxes(d.id), now)])),
+    [decks, now],
+  );
+
+  const commitLayout = (next: DeckLayout) => {
+    setLayout(next);
+    saveDeckLayout(next);
+  };
+
+  const toggleFolder = (id: string) => {
+    const next = closed.includes(id)
+      ? closed.filter((c) => c !== id)
+      : [...closed, id];
+    setClosed(next);
+    saveClosedFolders(next);
+  };
+
+  const deleteFolder = (id: string) => {
+    commitLayout(removeFolder(layout, id));
+    if (closed.includes(id)) {
+      const next = closed.filter((c) => c !== id);
+      setClosed(next);
+      saveClosedFolders(next);
+    }
+  };
 
   // Counted with the same predicates the card players use, so the numbers here
   // can't advertise work the deck won't actually hand you.
@@ -170,6 +223,78 @@ export default function Decks() {
     ? decks.find((d) => d.id === deckId(pending.name.trim()))
     : undefined;
 
+  const moveButtons = (id: string, label: string, first: boolean, last: boolean) => (
+    <>
+      <button
+        type="button"
+        className="deck-arrange-btn"
+        aria-label={`Move ${label} up`}
+        disabled={first}
+        onClick={() => commitLayout(moveItem(layout, decks, id, -1))}
+      >
+        ↑
+      </button>
+      <button
+        type="button"
+        className="deck-arrange-btn"
+        aria-label={`Move ${label} down`}
+        disabled={last}
+        onClick={() => commitLayout(moveItem(layout, decks, id, 1))}
+      >
+        ↓
+      </button>
+    </>
+  );
+
+  const deckRow = (deck: Deck, first: boolean, last: boolean) => {
+    const c = counts.get(deck.id);
+    const meta = c ? `${c.due} due · ${c.fresh} new · ${c.total} cards` : "";
+    if (arranging) {
+      return (
+        <div key={deck.id} className="deck-row surface-card">
+          <div className="deck-row-main">
+            <strong>{deck.name}</strong>
+            {folders.length > 0 && (
+              <select
+                className="deck-folder-select"
+                aria-label={`Folder for ${deck.name}`}
+                value={folderOf(layout, deck.id) ?? ""}
+                onChange={(e) =>
+                  commitLayout(
+                    setDeckFolder(layout, decks, deck.id, e.target.value || null),
+                  )
+                }
+              >
+                <option value="">No folder</option>
+                {folders.map((f) => (
+                  <option key={f.id} value={f.id}>
+                    {f.name || "Untitled folder"}
+                  </option>
+                ))}
+              </select>
+            )}
+          </div>
+          {moveButtons(deck.id, deck.name, first, last)}
+        </div>
+      );
+    }
+    return (
+      <div key={deck.id} className="deck-row surface-card">
+        <Link className="deck-row-main" to={`/cards/${deck.id}`}>
+          <strong>{deck.name}</strong>
+          <span className="deck-row-meta">{meta}</span>
+        </Link>
+        <Link
+          className="deck-row-settings"
+          to={`/cards/${deck.id}/settings`}
+          aria-label={`${deck.name} settings`}
+        >
+          ⚙
+        </Link>
+      </div>
+    );
+  };
+
   return (
     <div className="page">
       <h1 className="page-title">Cards</h1>
@@ -186,27 +311,93 @@ export default function Decks() {
           </div>
         </Link>
 
-        {decks.map((deck) => {
-          const counts = deckCounts(deck.cards, deckBoxes(deck.id), now);
+        {items.map((item, i) => {
+          const first = i === 0;
+          const last = i === items.length - 1;
+          if (item.kind === "deck") {
+            return deckRow(item.deck, first, last);
+          }
+
+          const open = arranging || !closed.includes(item.id);
+          const sum = item.decks.reduce(
+            (acc, d) => {
+              const c = counts.get(d.id);
+              return { due: acc.due + (c?.due ?? 0), fresh: acc.fresh + (c?.fresh ?? 0) };
+            },
+            { due: 0, fresh: 0 },
+          );
           return (
-            <div key={deck.id} className="deck-row surface-card">
-              <Link className="deck-row-main" to={`/cards/${deck.id}`}>
-                <strong>{deck.name}</strong>
-                <span className="deck-row-meta">
-                  {counts.due} due · {counts.fresh} new · {counts.total} cards
-                </span>
-              </Link>
-              <Link
-                className="deck-row-settings"
-                to={`/cards/${deck.id}/settings`}
-                aria-label={`${deck.name} settings`}
-              >
-                ⚙
-              </Link>
+            <div key={item.id} className="deck-folder">
+              {arranging ? (
+                <div className="deck-row deck-folder-head surface-card">
+                  <input
+                    type="text"
+                    className="deck-folder-name"
+                    aria-label="Folder name"
+                    placeholder="Folder name"
+                    value={item.name}
+                    onChange={(e) =>
+                      commitLayout(renameFolder(layout, item.id, e.target.value))
+                    }
+                  />
+                  {moveButtons(item.id, item.name || "folder", first, last)}
+                  <button
+                    type="button"
+                    className="deck-arrange-btn deck-danger"
+                    aria-label={`Delete folder ${item.name}`}
+                    title="Delete folder (its decks are kept)"
+                    onClick={() => deleteFolder(item.id)}
+                  >
+                    🗑
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  className="deck-row deck-folder-head surface-card"
+                  aria-expanded={open}
+                  onClick={() => toggleFolder(item.id)}
+                >
+                  <span className="deck-folder-caret" aria-hidden="true">
+                    {open ? "▾" : "▸"}
+                  </span>
+                  <span className="deck-row-main">
+                    <strong>📁 {item.name || "Untitled folder"}</strong>
+                    <span className="deck-row-meta">
+                      {item.decks.length === 0
+                        ? "Empty"
+                        : `${sum.due} due · ${sum.fresh} new · ${item.decks.length} ${item.decks.length === 1 ? "deck" : "decks"}`}
+                    </span>
+                  </span>
+                </button>
+              )}
+              {open && item.decks.length > 0 && (
+                <div className="deck-folder-body">
+                  {item.decks.map((d, j) =>
+                    deckRow(d, j === 0, j === item.decks.length - 1),
+                  )}
+                </div>
+              )}
             </div>
           );
         })}
       </div>
+
+      {decks.length > 0 && (
+        <div className="settings-actions deck-arrange-actions">
+          {arranging && (
+            <button
+              className="settings-button"
+              onClick={() => commitLayout(addFolder(layout, decks, "New folder"))}
+            >
+              <strong>📁 New folder</strong>
+            </button>
+          )}
+          <button className="settings-button" onClick={() => setArranging((a) => !a)}>
+            <strong>{arranging ? "✓ Done" : "↕ Arrange"}</strong>
+          </button>
+        </div>
+      )}
 
       {pending ? (
         <div className="settings-card surface-card">
@@ -224,10 +415,9 @@ export default function Decks() {
           </p>
 
           {/* Re-importing under an existing name replaces the cards and keeps
-              progress, because it's filed under content-derived card ids. As of
-              2026-08-22 deleting first is no longer destructive either — delete
-              leaves the boxes behind and a later import re-attaches them — but
-              this is still the direct route, so say plainly what's happening. */}
+              progress, because it's filed under content-derived card ids. It's
+              the only safe way to update a deck — deleting wipes its progress —
+              so say plainly what's happening. */}
           {replacing && (
             <p className="settings-description deck-replacing">
               Replaces the {replacing.cards.length} cards in “{replacing.name}”

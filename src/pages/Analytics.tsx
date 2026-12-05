@@ -28,6 +28,8 @@ import {
 import { loadDeckStats } from "../storage/deckStats";
 import LearnNextList from "../components/learn-next/LearnNextList";
 import { loadDecks } from "../storage/decks";
+import { loadDeckLayout } from "../storage/deckLayout";
+import { resolveLayout } from "../lib/deckLayout";
 
 export default function Analytics() {
   const { progress } = useProgress();
@@ -72,6 +74,9 @@ export default function Analytics() {
   const decks = loadDecks();
   const deckTrend = useMemo(() => deckReviewsPerDay(deckStats, 14), [deckStats]);
   const perDeck = useMemo(() => deckTotals(deckStats), [deckStats]);
+  const deckOrder = resolveLayout(loadDeckLayout(), decks).flatMap((item) =>
+    item.kind === "deck" ? [item.deck.id] : item.decks.map((d) => d.id),
+  );
 
   const pct = (n: number) => (status.total ? Math.round((n / status.total) * 100) : 0);
   const boxMax = Math.max(srs.unstudied, ...srs.boxes, 1);
@@ -464,7 +469,17 @@ export default function Analytics() {
               <h3 className="stat-subheading">Per deck (all time)</h3>
               <ul className="deck-stat-list">
                 {Object.entries(perDeck)
-                  .sort((a, b) => b[1].n - a[1].n)
+                  // In the deck list's order (folders flattened), so a deck is
+                  // where you'd look for it. Decks without a row there — deleted,
+                  // or restored but not re-imported — follow, busiest first.
+                  .sort((a, b) => {
+                    const ia = deckOrder.indexOf(a[0]);
+                    const ib = deckOrder.indexOf(b[0]);
+                    if (ia === -1 && ib === -1) return b[1].n - a[1].n;
+                    if (ia === -1) return 1;
+                    if (ib === -1) return -1;
+                    return ia - ib;
+                  })
                   .map(([id, stat]) => (
                     <li key={id}>
                       {/* A deck deleted since these counts were recorded, or one

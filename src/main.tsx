@@ -17,6 +17,7 @@ import { hydrateDecks } from "./storage/decks";
 import { hydrateDeckProgress } from "./storage/deckProgress";
 import { hydrateDeckStats } from "./storage/deckStats";
 import { hydrateWanted } from "./storage/wantedKanji";
+import { hydrateDeckLayout } from "./storage/deckLayout";
 import { requestPersistence } from "./storage/db";
 import { prefetchKanjiStrokes } from "./lib/kanjiVg";
 import { applyTheme, initThemeSync } from "./storage/theme";
@@ -66,6 +67,7 @@ async function boot() {
       hydrateDeckProgress(),
       hydrateDeckStats(),
       hydrateWanted(),
+      hydrateDeckLayout(),
     ]);
   } catch (error) {
     // Scoped to hydration on purpose. This is the step that touches user data
