@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import "./KanjiCard.css";
 import type { KanjiStatus } from "../../types/kanjiProgress";
 

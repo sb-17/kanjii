@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router";
 import { useProgress } from "../context/ProgressContext";
 import { loadSettings, saveSettings } from "../storage/settings";
 import { ALL_KANJI } from "../lib/kanjiIndex";

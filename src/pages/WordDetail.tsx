@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { useParams, useNavigate, Link } from "react-router-dom";
+import { useParams, useNavigate, Link } from "react-router";
 import "../styles/WordDetail.css";
 import { loadUserVocab, saveUserVocab } from "../storage/userVocab";
 import { getKanji } from "../lib/kanjiIndex";

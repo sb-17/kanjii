@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useParams, Link, useNavigate } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router";
 import "../styles/Kanji.css";
 import type { KanjiStatus } from "../types/kanjiProgress";
 import { isVocabAvailable, knownRatio } from "../lib/vocab";

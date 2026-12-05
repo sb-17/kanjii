@@ -1,5 +1,5 @@
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import ClearableField from "../components/clearable-field/ClearableField";
 import { useProgress } from "../context/ProgressContext";
 import { isAtLeastKnown } from "../storage/kanjiProgress";

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { NavLink } from "react-router-dom";
+import { NavLink } from "react-router";
 import "./Navigation.css";
 
 const DESKTOP_BREAKPOINT = 900;

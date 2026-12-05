@@ -1,4 +1,4 @@
-import { useParams } from "react-router-dom";
+import { useParams } from "react-router";
 import KanjiCard from "../components/kanji-card/KanjiCard";
 import sets from "../data/sets.json";
 import { useProgress } from "../context/ProgressContext";

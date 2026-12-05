@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router";
 import * as wanakana from "wanakana";
 import kanjiData from "../data/kanji.json";
 import type { Kanji } from "../types/kanjiType";

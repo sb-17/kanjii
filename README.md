@@ -50,7 +50,7 @@ mincho face for large kanji. © 2024 the Sawarabi Mincho Project Authors,
 ### Regenerating the font subset
 
 Only needed if `src/data/` gains characters the subset lacks. The character list
-is everything `kanji.json`, `vocab.json` and `dictionary.json` can render, plus
+is everything `kanji.json` and `dictionary.json` can render, plus
 kana, ASCII and CJK punctuation.
 
 ```

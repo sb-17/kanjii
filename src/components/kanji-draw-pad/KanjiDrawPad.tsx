@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import "./KanjiDrawPad.css";
 import { searchByDrawing } from "../../lib/drawSearch";
 import type { Point } from "../../lib/strokeMatch";

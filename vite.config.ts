@@ -195,5 +195,10 @@ export default defineConfig({
   ],
   build: {
     outDir: "docs",
+    // Two chunks are big on purpose: the dictionary (~1.5 MB, lazy and
+    // runtime-cached, never precached) and the main bundle (react-dom + the kanji
+    // dataset, both needed on first paint). At the default 500 kB this warned on
+    // every build; set just above the dictionary so a warning means something new.
+    chunkSizeWarningLimit: 1600,
   },
 });

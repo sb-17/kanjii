@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router";
 import * as wanakana from "wanakana";
 import "../styles/MyWords.css";
 import type { Vocab } from "../types/vocabType";

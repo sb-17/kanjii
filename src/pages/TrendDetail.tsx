@@ -12,7 +12,7 @@
 // agreement.
 
 import { useMemo, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams } from "react-router";
 import "../styles/TrendDetail.css";
 import EmptyState from "../components/empty-state/EmptyState";
 import {

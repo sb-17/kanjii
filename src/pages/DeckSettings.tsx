@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router";
 import "../styles/Decks.css";
 import { getDeck, loadDecks, saveDecks, updateDeck } from "../storage/decks";
 import { deckBoxes, clearDeckProgress } from "../storage/deckProgress";

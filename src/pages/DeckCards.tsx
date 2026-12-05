@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams } from "react-router";
 import "../styles/Cards.css";
 import "../styles/Decks.css";
 import type { DeckCard, DeckScope } from "../types/deckType";

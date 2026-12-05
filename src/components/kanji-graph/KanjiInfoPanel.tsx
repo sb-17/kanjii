@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import type { KanjiStatus } from "../../types/kanjiProgress";
 import { useProgress } from "../../context/ProgressContext";
 import { getKanji } from "../../lib/kanjiIndex";

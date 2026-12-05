@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import "../styles/Analytics.css";
 import { useProgress } from "../context/ProgressContext";
 import { loadUserVocab } from "../storage/userVocab";

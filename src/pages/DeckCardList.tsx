@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams } from "react-router";
 import "../styles/Decks.css";
 import type { DeckCard } from "../types/deckType";
 import { getDeck, updateDeck } from "../storage/decks";

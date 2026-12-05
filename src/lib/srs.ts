@@ -110,11 +110,6 @@ export const RECENT_DAYS = 14;
 
 export const DIRECTIONS: ReviewDirection[] = ["etj", "jte"];
 
-// A direction's box, if it's been practised.
-export function dirSrs(v: Vocab, dir: ReviewDirection): Srs | undefined {
-  return v.srs?.[dir];
-}
-
 // A direction is due when it's never been practised or its timer has elapsed.
 export function isDirDue(v: Vocab, dir: ReviewDirection, now: number): boolean {
   const s = v.srs?.[dir];
@@ -205,10 +200,6 @@ export function pickDirection(v: Vocab, now: number): ReviewDirection {
   const min = Math.min(...pool.map(boxOf));
   const weakest = pool.filter((d) => boxOf(d) === min);
   return weakest[Math.floor(Math.random() * weakest.length)];
-}
-
-export function dueCount(list: Vocab[], now: number): number {
-  return list.filter((v) => isDue(v, now)).length;
 }
 
 // How overdue a *started* word is — the soonest due date across its directions.

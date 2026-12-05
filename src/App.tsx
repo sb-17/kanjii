@@ -5,7 +5,7 @@ import {
   Route,
   Navigate,
   useLocation,
-} from "react-router-dom";
+} from "react-router";
 import Navigation from "./components/navigation/Navigation";
 import UpdateToast from "./components/update-toast/UpdateToast";
 import EmptyState from "./components/empty-state/EmptyState";

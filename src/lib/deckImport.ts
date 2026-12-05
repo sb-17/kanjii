@@ -230,14 +230,6 @@ export type ColumnMap = {
   exampleEn: number | null;
 };
 
-export const COLUMN_KEYS: (keyof ColumnMap)[] = [
-  "word",
-  "reading",
-  "meaning",
-  "example",
-  "exampleEn",
-];
-
 // Guess which column is which so the common case needs no fiddling. The user can
 // override every choice in the import form; this only sets the initial values.
 //
