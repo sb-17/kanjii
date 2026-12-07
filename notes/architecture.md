@@ -25,7 +25,7 @@ reasoning behind them.
   the progress bar/legend and frequency bands. Comparing to `"known"` directly is
   how a mastered kanji would silently lock words or read as unknown.
 - **Want to learn** (`storage/wantedKanji`, char → time marked) is a reminder
-  list shown only on `/kanji`. Kept out of `progress` so every other page sees
+  list shown only on `/kanji` and `/kanji/:char`. Kept out of `progress` so every other page sees
   those kanji as plain new. Setting a real status clears the mark
   (`ProgressContext.setStatus`). Rides in the backup.
 

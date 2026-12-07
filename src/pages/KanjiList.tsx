@@ -23,8 +23,8 @@ const KanjiDrawPad = lazy(
 const DEFAULT_SHOWN = 100;
 
 // What a row is tagged on this page: its status, or "wanted" (Want to learn) —
-// a new kanji you've marked to come back to. Only this page knows "wanted"
-// exists; everywhere else the kanji is new (see storage/wantedKanji).
+// a new kanji you've marked to come back to. Only this page and the kanji page
+// know "wanted" exists; everywhere else the kanji is new (see storage/wantedKanji).
 type ListTag = KanjiStatus | "wanted";
 
 const STATUSES: ListTag[] = ["new", "wanted", "learning", "known", "mastered"];

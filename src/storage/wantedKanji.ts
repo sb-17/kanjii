@@ -1,7 +1,7 @@
 import { readWithMigration, writeValue } from "./db";
 
 // "Want to learn" — a reminder list of kanji to get to later, shown only on the
-// kanji list. Deliberately *not* a KanjiStatus: to every other page (analytics,
+// kanji list and a kanji's own page. Deliberately *not* a KanjiStatus: to every other page (analytics,
 // Write, Learn next, word availability) these kanji are plain "new", and keeping
 // the mark out of `kanjii:progress` is what guarantees that without touching
 // each `?? "new"` reader. It is only meaningful while the kanji is new; giving it

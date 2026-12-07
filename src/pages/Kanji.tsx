@@ -8,6 +8,7 @@ import { getKanji } from "../lib/kanjiIndex";
 import { getNeighborhood, type Connector } from "../lib/kanjiGraph";
 import { unlockedByTagging } from "../lib/analytics";
 import { useProgress } from "../context/ProgressContext";
+import { loadWanted, setWanted } from "../storage/wantedKanji";
 import KanjiStrokeViewer from "../components/kanji-stroke-viewer/KanjiStrokeViewer";
 import EmptyState from "../components/empty-state/EmptyState";
 import WordSuggestions from "../components/word-suggestions/WordSuggestions";
@@ -20,6 +21,9 @@ export default function Kanji() {
   // The word lists below read the store during render, so adding a word only
   // needs something to re-render on.
   const [, setVocabVersion] = useState(0);
+  // Mirrors the storage cache, which is replaced on each change — re-reading it
+  // after a change is what re-renders the select.
+  const [wantedMap, setWantedMap] = useState(loadWanted);
 
   // load kanji data
   const kanjiObj = getKanji(char ?? "");
@@ -47,8 +51,20 @@ export default function Kanji() {
 
   const status: KanjiStatus = progress[kanjiObj.character] || "new";
 
-  const updateStatus = (newStatus: KanjiStatus) => {
-    setStatus(kanjiObj.character, newStatus);
+  // "Want to learn" only counts while the kanji is new (see storage/wantedKanji).
+  const wanted = status === "new" && kanjiObj.character in wantedMap;
+
+  // Same semantics as the KanjiCard select on the list: picking "wanted" leaves
+  // the kanji new; picking a real status clears the mark (setStatus does that).
+  const updateStatus = (value: string) => {
+    if (value === "wanted") {
+      if (status !== "new") setStatus(kanjiObj.character, "new");
+      setWanted(kanjiObj.character, true);
+    } else {
+      if (wanted) setWanted(kanjiObj.character, false);
+      setStatus(kanjiObj.character, value as KanjiStatus);
+    }
+    setWantedMap(loadWanted());
   };
 
   // the learner's own vocab that uses this kanji
@@ -169,10 +185,11 @@ export default function Kanji() {
           <select
             id="kanji-status-select"
             className="kanji-status-select"
-            value={status}
-            onChange={(e) => updateStatus(e.target.value as KanjiStatus)}
+            value={wanted ? "wanted" : status}
+            onChange={(e) => updateStatus(e.target.value)}
           >
             <option value="new">🆕 New</option>
+            <option value="wanted">📌 Want to learn</option>
             <option value="learning">🔁 Learning</option>
             <option value="known">✅ Known</option>
             <option value="mastered">🟪 Mastered</option>
