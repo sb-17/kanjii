@@ -90,23 +90,28 @@ export default function KanjiList() {
       : DEFAULT_SHOWN;
 
   // Build the search index once: flatten each kanji's character, meanings, and
-  // romaji-converted readings into a single lowercased string, sorted by
+  // readings (as romaji and as kana) into a single lowercased string, sorted by
   // frequency. This keeps the expensive wanakana romaji conversion out of the
   // per-keystroke filter (it used to run over all ~2,136 kanji on every render).
+  // Readings are stored in hiragana, on-yomi included, and drop their okurigana
+  // markers first so ひとつ / hitotsu find ひと.つ.
   const searchIndex = useMemo(
     () =>
       (kanji as Kanji[])
-        .map((k) => ({
-          kanji: k,
-          text: [
-            k.character,
-            ...k.meanings,
-            ...k.kun.map((r) => wanakana.toRomaji(r)),
-            ...k.on.map((r) => wanakana.toRomaji(r)),
-          ]
-            .join(" ")
-            .toLowerCase(),
-        }))
+        .map((k) => {
+          const readings = [...k.kun, ...k.on].map((r) => r.replace(/[.-]/g, ""));
+          return {
+            kanji: k,
+            text: [
+              k.character,
+              ...k.meanings,
+              ...readings,
+              ...readings.map((r) => wanakana.toRomaji(r)),
+            ]
+              .join(" ")
+              .toLowerCase(),
+          };
+        })
         .sort((a, b) => {
           const af = a.kanji.frequency;
           const bf = b.kanji.frequency;
@@ -127,7 +132,11 @@ export default function KanjiList() {
   );
 
   const filteredKanji = useMemo(() => {
-    const term = searchTerm.toLowerCase();
+    // Katakana folds to hiragana (サン → さん) to match the stored readings;
+    // passRomaji leaves English and romaji untouched.
+    const term = wanakana.toHiragana(searchTerm.toLowerCase(), {
+      passRomaji: true,
+    });
     return searchIndex.filter(({ kanji: k, text }) => {
       const textMatch =
         !term ||

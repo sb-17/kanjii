@@ -42,27 +42,36 @@ export default function KanjiMap() {
   const [panelOpen, setPanelOpen] = useState(isWideScreen);
   const [query, setQuery] = useState("");
 
-  // Search index (character + meanings + romaji readings), built once.
+  // Search index (character + meanings + readings as kana and romaji), built
+  // once. Readings are stored in hiragana and drop their okurigana markers first
+  // so ひとつ / hitotsu find ひと.つ.
   const searchIndex = useMemo(
     () =>
-      (kanjiData as Kanji[]).map((k) => ({
-        char: k.character,
-        meanings: k.meanings,
-        text: [
-          k.character,
-          ...k.meanings,
-          ...k.kun.map((r) => wanakana.toRomaji(r)),
-          ...k.on.map((r) => wanakana.toRomaji(r)),
-        ]
-          .join(" ")
-          .toLowerCase(),
-        freq: k.frequency ?? Number.MAX_SAFE_INTEGER,
-      })),
+      (kanjiData as Kanji[]).map((k) => {
+        const readings = [...k.kun, ...k.on].map((r) => r.replace(/[.-]/g, ""));
+        return {
+          char: k.character,
+          meanings: k.meanings,
+          text: [
+            k.character,
+            ...k.meanings,
+            ...readings,
+            ...readings.map((r) => wanakana.toRomaji(r)),
+          ]
+            .join(" ")
+            .toLowerCase(),
+          freq: k.frequency ?? Number.MAX_SAFE_INTEGER,
+        };
+      }),
     [],
   );
 
   const matches = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    // Katakana folds to hiragana (サン → さん); passRomaji leaves English and
+    // romaji untouched.
+    const q = wanakana.toHiragana(query.trim().toLowerCase(), {
+      passRomaji: true,
+    });
     if (!q) return [];
     return searchIndex
       .filter((e) => e.text.includes(q) || q.includes(e.char.toLowerCase()))

@@ -96,9 +96,14 @@
     stroke: var(--accent);
 }
 
-/* Reserve the row so the dialog doesn't resize as the first stroke lands. */
+/* Fixed at exactly two rows of chips so the dialog doesn't resize as the first
+   stroke lands — it's centered, so any growth here moves the canvas mid-drawing.
+   (A one-row min-height wasn't enough: the 12 chips wrap to two.) A third row,
+   on a very narrow dialog, is clipped; the full ranking is in the list behind. */
 .draw-pad-results {
-    min-height: 2.6rem;
+    flex-shrink: 0;
+    height: calc(2 * (var(--text-lg) * 1.2 + 2 * var(--space-1) + 2px) + var(--space-2));
+    overflow: hidden;
     display: flex;
     align-items: center;
 }
