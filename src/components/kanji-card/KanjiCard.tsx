@@ -9,7 +9,9 @@ export default function KanjiCard({
   wanted = false,
   onWantedChange,
 }: {
-  kanji: { character: string; meanings: string[] };
+  // `jlpt` is shown only where it's passed (the kanji list), and only when the
+  // kanji has a level — a dash on every unlevelled row would be noise.
+  kanji: { character: string; meanings: string[]; jlpt?: number };
   status: KanjiStatus;
   onStatusChange: (newStatus: KanjiStatus) => void;
   // "Want to learn" — offered only where a handler is passed (the kanji list).
@@ -32,7 +34,12 @@ export default function KanjiCard({
           onClick={handleClick}
           aria-label={`View ${kanji.character} (${kanji.meanings.join(", ")})`}
         >
-          <div className="kanji-card-char" lang="ja">{kanji.character}</div>
+          <div className="kanji-card-char-col">
+            <div className="kanji-card-char" lang="ja">{kanji.character}</div>
+            {kanji.jlpt != null && (
+              <span className="kanji-card-jlpt">N{kanji.jlpt}</span>
+            )}
+          </div>
           <div className="kanji-card-meanings">{kanji.meanings.join(", ")}</div>
         </button>
 

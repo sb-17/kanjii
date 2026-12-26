@@ -174,6 +174,9 @@ export default function Kanji() {
               <strong>Frequency:</strong> {kanjiObj.frequency ?? "—"}
               {"  "}
               <strong>Strokes:</strong> {kanjiObj.strokes}
+              {"  "}
+              <strong>JLPT:</strong>{" "}
+              {kanjiObj.jlpt != null ? `N${kanjiObj.jlpt}` : "—"}
             </div>
           </div>
         </div>

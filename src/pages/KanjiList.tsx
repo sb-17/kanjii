@@ -45,6 +45,11 @@ const STATUS_FILTERS: { id: ListTag; label: string }[] = [
 // control is shown only then.
 type SortKey = "frequency" | "added";
 
+// JLPT filter, easiest first. Like the status filter, several can be on at once
+// (N5 + N4); the two filters combine, so "Learning" + "N3" is your N3 kanji in
+// progress.
+const JLPT_LEVELS = [5, 4, 3, 2, 1];
+
 const SORTS: { id: SortKey; label: string }[] = [
   { id: "frequency", label: "Frequency" },
   { id: "added", label: "Recently added" },
@@ -59,6 +64,10 @@ export default function KanjiList() {
   // old links keep working. Kept in STATUSES order so the URL is stable.
   const statusParam = (searchParams.get("status") ?? "").split(",");
   const initialStatusFilter = STATUSES.filter((s) => statusParam.includes(s));
+  const jlptParam = (searchParams.get("jlpt") ?? "").split(",");
+  const initialJlptFilter = JLPT_LEVELS.filter((n) =>
+    jlptParam.includes(String(n)),
+  );
   const initialSort: SortKey =
     searchParams.get("sort") === "added" ? "added" : "frequency";
 
@@ -73,6 +82,8 @@ export default function KanjiList() {
   // Mirrors the storage cache, which is replaced (never mutated) on each change —
   // re-reading it after a change is what re-renders the page.
   const [wanted, setWantedState] = useState(loadWanted);
+  // Empty = no JLPT filter.
+  const [jlptFilter, setJlptFilter] = useState<number[]>(initialJlptFilter);
   const [sort, setSort] = useState<SortKey>(initialSort);
   const [drawOpen, setDrawOpen] = useState(false);
   const [countFocused, setCountFocused] = useState(false);
@@ -145,9 +156,12 @@ export default function KanjiList() {
       const statusMatch =
         statusFilter.length === 0 ||
         statusFilter.includes(tagOf(k.character));
-      return textMatch && statusMatch;
+      const jlptMatch =
+        jlptFilter.length === 0 ||
+        (k.jlpt != null && jlptFilter.includes(k.jlpt));
+      return textMatch && statusMatch && jlptMatch;
     });
-  }, [searchIndex, searchTerm, statusFilter, tagOf]);
+  }, [searchIndex, searchTerm, statusFilter, jlptFilter, tagOf]);
 
   // Re-order by when each kanji entered its current status. Only the filtered
   // rows are sorted (tens–hundreds under a status filter), never the ~2,136-entry
@@ -200,6 +214,14 @@ export default function KanjiList() {
     );
     setStatusFilter(next);
     updateFilter("status", next.join(","));
+  };
+
+  const toggleJlpt = (n: number) => {
+    const next = JLPT_LEVELS.filter((x) =>
+      x === n ? !jlptFilter.includes(n) : jlptFilter.includes(x),
+    );
+    setJlptFilter(next);
+    updateFilter("jlpt", next.join(","));
   };
 
   // Counted over the kanji dataset, so these match the rows the filter actually
@@ -342,6 +364,22 @@ export default function KanjiList() {
         </div>
       )}
 
+      {!drawRows && (
+        <div className="kanji-list-jlpt" role="group" aria-label="JLPT level">
+          {JLPT_LEVELS.map((n) => (
+            <button
+              key={n}
+              type="button"
+              className={`kanji-list-filter${jlptFilter.includes(n) ? " active" : ""}`}
+              aria-pressed={jlptFilter.includes(n)}
+              onClick={() => toggleJlpt(n)}
+            >
+              N{n}
+            </button>
+          ))}
+        </div>
+      )}
+
       {/* "Recently added" answers "when did this enter this list", so it's only
           meaningful once a status filter narrows the list. */}
       {statusFilter.length > 0 && !drawRows && (
@@ -378,6 +416,7 @@ export default function KanjiList() {
           kanji={{
             character: k.character,
             meanings: k.meanings || [],
+            jlpt: k.jlpt,
           }}
           status={progress[k.character] || "new"}
           onStatusChange={(newStatus) => {

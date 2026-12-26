@@ -42,6 +42,12 @@ frequency ranks in `src/data/kanji.json`.
 project via an intermediary that had dropped the notice, hence the late
 attribution.
 
+**JLPT levels** in `src/data/kanji.json` — from
+[Jonathan Waller's JLPT Resources](http://www.tanos.co.uk/jlpt/), the lists
+jisho.org also uses, taken via
+[davidluzgouveia/kanji-data](https://github.com/davidluzgouveia/kanji-data) (MIT).
+They're estimates: the JLPT hasn't published official kanji lists since 2010.
+
 **[Sawarabi Mincho](https://github.com/googlefonts/sawarabi-mincho)** — the
 mincho face for large kanji. © 2024 the Sawarabi Mincho Project Authors,
 [OFL 1.1](https://openfontlicense.org); the licence ships alongside it as

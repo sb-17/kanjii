@@ -66,6 +66,32 @@
   color: var(--text-strong);
 }
 
+/* The level sits under the character rather than beside the meanings: a column
+   of its own squeezed the meanings on a phone and made the cards much taller.
+   It hangs out of flow, so the character is centred against the meanings
+   exactly as it was without it, and one-line cards don't grow; line-height 1
+   puts its top at the glyph's foot rather than the bottom of a tall line box.
+   The vertical margin gives the hanging label room on one-line cards: without
+   it the label touched the card's bottom edge on desktop. On every card, not
+   just levelled ones, so heights stay even in a mixed list. */
+.kanji-card-char-col {
+  flex: 0 0 auto;
+  position: relative;
+  line-height: 1;
+  margin-block: 9px;
+}
+
+.kanji-card-jlpt {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-top: 3px;
+  color: var(--text-muted);
+  font-size: 0.65rem;
+  white-space: nowrap;
+}
+
 .kanji-card-row-right {
   flex: 0 0 auto;
 }

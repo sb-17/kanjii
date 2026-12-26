@@ -152,6 +152,16 @@
     }
 }
 
+/* JLPT levels — a second filter row under the statuses. Five short labels fit
+   one row even on a phone, so no grid fallback. */
+.kanji-list-jlpt {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: var(--space-2);
+    padding-bottom: var(--space-2);
+}
+
 /* Sort row — shown only under an active status filter. */
 .kanji-list-sort {
     display: flex;
