@@ -33,6 +33,7 @@ import {
   pullBackup,
   pushBackup,
 } from "../lib/googleDrive";
+import { prefetchKanjiStrokes } from "../lib/kanjiVg";
 
 const THEMES: { id: ThemePref; label: string }[] = [
   { id: "system", label: "System" },
@@ -209,6 +210,9 @@ export default function Settings() {
   // (parseBackup already normalised/validated these entries.)
   const applyBackup = (data: ParsedBackup) => {
     replaceProgress(data.progress);
+    // Boot only warms strokes for what was tagged then; fetch the restored ones
+    // now so they work offline without another launch first.
+    void prefetchKanjiStrokes(Object.keys(data.progress));
     saveUserVocab(data.vocab);
     saveKanjiSkill(data.skill);
     replaceEvents(data.events);

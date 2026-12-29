@@ -94,7 +94,7 @@ async function boot() {
   );
 
   // Registered here rather than from a component: warmStrokeCache() below waits
-  // on `navigator.serviceWorker.ready`, so this has to keep its place in the
+  // for the worker to take control, so this has to keep its place in the
   // order — and a component effect would run twice under StrictMode. The waiting
   // worker is handed to the toast instead of being applied; see lib/swUpdate.
   const updateSW = registerSW({
@@ -138,11 +138,16 @@ async function warmStrokeCache() {
     return;
   }
 
-  // Wait for the SW to be active so its CacheFirst rule can store the responses,
-  // but don't hang forever if there's no SW (e.g. dev).
-  if (navigator.serviceWorker) {
+  // Wait for the SW to control this page so its CacheFirst rule can store the
+  // responses (`ready` is too early: on a first visit it resolves before the
+  // worker has claimed the page), but don't hang forever if there's no SW (e.g.
+  // dev).
+  const sw = navigator.serviceWorker;
+  if (sw && !sw.controller) {
     await Promise.race([
-      navigator.serviceWorker.ready,
+      new Promise((resolve) =>
+        sw.addEventListener("controllerchange", resolve, { once: true }),
+      ),
       new Promise((resolve) => setTimeout(resolve, 8000)),
     ]);
   }

@@ -86,6 +86,12 @@ export default defineConfig({
       registerType: "prompt",
       includeAssets: ["favicon.svg", "apple-touch-icon.png"],
       workbox: {
+        // "autoUpdate" turned this on by itself; "prompt" doesn't. Without it the
+        // page that first installs the worker stays uncontrolled until the next
+        // load, so everything opened in that session (strokes, font, dictionary)
+        // bypasses the runtime caches below and is missing offline. It doesn't
+        // skip the update prompt: a new worker still waits (no skipWaiting).
+        clientsClaim: true,
         // The word list (~433 KB gzipped) is only needed by the Read page. Left
         // in the precache it more than doubled the install — 1,049 KB to 2,499 KB
         // — for every user, including those who never open it. Excluded here and

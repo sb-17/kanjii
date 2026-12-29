@@ -3,7 +3,7 @@
 //
 // Why a module rather than calling registerSW inside the component: registration
 // has to stay where it is in boot(). `warmStrokeCache()` runs just after it and
-// waits on `navigator.serviceWorker.ready`, so moving registration into a
+// waits for the worker to take control, so moving registration into a
 // component effect would reorder the two. StrictMode double-invoking that effect
 // would also register twice. Registering once during boot and pushing the result
 // here keeps both problems away from React.
