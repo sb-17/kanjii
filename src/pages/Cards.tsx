@@ -14,6 +14,7 @@ import { newWordAllowance } from "../lib/analytics";
 import { loadSettings, saveSettings } from "../storage/settings";
 import { useProgress } from "../context/ProgressContext";
 import { useNow } from "../lib/useNow";
+import { useBackToDecks } from "../lib/useBackToDecks";
 import EmptyState from "../components/empty-state/EmptyState";
 import Flashcard from "../components/flashcard/Flashcard";
 import CardActions from "../components/flashcard/CardActions";
@@ -51,6 +52,7 @@ const remainingNewToday = (perDay: number, list: Vocab[], now: number) =>
 export default function Cards() {
   const { progress } = useProgress();
   const now = useNow();
+  const backToDecks = useBackToDecks();
   const [settings, setSettings] = useState<Settings>(loadSettings());
   const scope = settings.practiceScope;
   const [isFlipped, setIsFlipped] = useState<boolean>(false);
@@ -193,7 +195,7 @@ export default function Cards() {
   return (
     <div className="page page-center">
       <div className="deck-player-head">
-        <Link className="deck-back" to="/cards">
+        <Link className="deck-back" to="/cards" onClick={backToDecks}>
           ← Decks
         </Link>
         <span className="deck-player-name">My words</span>

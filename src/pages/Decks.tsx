@@ -280,13 +280,18 @@ export default function Decks() {
     }
     return (
       <div key={deck.id} className="deck-row surface-card">
-        <Link className="deck-row-main" to={`/cards/${deck.id}`}>
+        <Link
+          className="deck-row-main"
+          to={`/cards/${deck.id}`}
+          state={{ fromDecks: true }}
+        >
           <strong>{deck.name}</strong>
           <span className="deck-row-meta">{meta}</span>
         </Link>
         <Link
           className="deck-row-settings"
           to={`/cards/${deck.id}/settings`}
+          state={{ fromDecks: true }}
           aria-label={`${deck.name} settings`}
         >
           ⚙
@@ -300,7 +305,11 @@ export default function Decks() {
       <h1 className="page-title">Cards</h1>
 
       <div className="deck-list">
-        <Link className="deck-row surface-card" to={`/cards/${MY_WORDS_ID}`}>
+        <Link
+          className="deck-row surface-card"
+          to={`/cards/${MY_WORDS_ID}`}
+          state={{ fromDecks: true }}
+        >
           <div className="deck-row-main">
             <strong>My words</strong>
             <span className="deck-row-meta">

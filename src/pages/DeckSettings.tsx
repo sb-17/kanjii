@@ -7,6 +7,7 @@ import { clearDeckStats, loadDeckStats } from "../storage/deckStats";
 import { deckCounts } from "../lib/deckSrs";
 import { deckTotals } from "../lib/analytics";
 import { useNow } from "../lib/useNow";
+import { useBackToDecks } from "../lib/useBackToDecks";
 import EmptyState from "../components/empty-state/EmptyState";
 import { folderOf, removeDeck, setDeckFolder } from "../lib/deckLayout";
 import { loadDeckLayout, saveDeckLayout } from "../storage/deckLayout";
@@ -15,6 +16,7 @@ export default function DeckSettings() {
   const { deckId = "" } = useParams();
   const navigate = useNavigate();
   const now = useNow();
+  const backToDecks = useBackToDecks();
   const deck = getDeck(deckId);
   const [name, setName] = useState(deck?.name ?? "");
   // Held in state so the counts above update the moment progress is reset,
@@ -100,7 +102,7 @@ export default function DeckSettings() {
   return (
     <div className="page">
       <div className="deck-player-head">
-        <Link className="deck-back" to="/cards">
+        <Link className="deck-back" to="/cards" onClick={backToDecks}>
           ← Decks
         </Link>
         <span className="deck-player-name">{deck.name}</span>

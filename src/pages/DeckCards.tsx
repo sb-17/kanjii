@@ -14,6 +14,7 @@ import { deckLadder } from "../lib/schedule";
 import { loadUserVocab, saveUserVocab } from "../storage/userVocab";
 import { extractKanji } from "../lib/vocab";
 import { useNow } from "../lib/useNow";
+import { useBackToDecks } from "../lib/useBackToDecks";
 import EmptyState from "../components/empty-state/EmptyState";
 import Flashcard from "../components/flashcard/Flashcard";
 import CardActions from "../components/flashcard/CardActions";
@@ -30,6 +31,7 @@ const SCOPES: { id: DeckScope; label: string }[] = [
 export default function DeckCards() {
   const { deckId = "" } = useParams();
   const now = useNow();
+  const backToDecks = useBackToDecks();
   const deck = getDeck(deckId);
 
   const [boxes, setBoxes] = useState(() => deckBoxes(deckId));
@@ -198,7 +200,7 @@ export default function DeckCards() {
   return (
     <div className="page page-center">
       <div className="deck-player-head">
-        <Link className="deck-back" to="/cards">
+        <Link className="deck-back" to="/cards" onClick={backToDecks}>
           ← Decks
         </Link>
         <span className="deck-player-name">{deck.name}</span>
@@ -235,7 +237,7 @@ export default function DeckCards() {
                 ? "Every card in this deck has been studied at least once. Switch to Due to review them, or Random to shuffle."
                 : "Every card is scheduled for later. Switch to Random or All to keep going."
           }
-          actions={[{ to: "/cards", label: "Back to decks" }]}
+          actions={[{ to: "/cards", label: "Back to decks", onClick: backToDecks }]}
         />
       ) : (
         <>

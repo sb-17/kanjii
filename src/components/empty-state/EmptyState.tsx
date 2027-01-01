@@ -1,3 +1,4 @@
+import type { MouseEventHandler } from "react";
 import { Link } from "react-router";
 
 export default function EmptyState({
@@ -7,7 +8,11 @@ export default function EmptyState({
 }: {
   title: string;
   message: string;
-  actions?: { to: string; label: string }[];
+  actions?: {
+    to: string;
+    label: string;
+    onClick?: MouseEventHandler;
+  }[];
 }) {
   return (
     <div className="empty-state">
@@ -17,7 +22,12 @@ export default function EmptyState({
       {actions && actions.length > 0 && (
         <div className="empty-state-actions">
           {actions.map((action) => (
-            <Link key={action.to} to={action.to} className="empty-state-link">
+            <Link
+              key={action.to}
+              to={action.to}
+              className="empty-state-link"
+              onClick={action.onClick}
+            >
               {action.label}
             </Link>
           ))}
